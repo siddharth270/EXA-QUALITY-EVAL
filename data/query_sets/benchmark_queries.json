@@ -1,0 +1,77 @@
+{
+  "company_search": {
+    "description": "Find company websites by description or criteria",
+    "queries": [
+      "AI startups in healthcare founded after 2020",
+      "fintech companies building payment infrastructure",
+      "robotics companies in Boston",
+      "climate tech startups working on carbon capture",
+      "YC-backed companies in developer tools",
+      "enterprise SaaS companies for HR management",
+      "drone delivery startups",
+      "quantum computing companies",
+      "cybersecurity startups focusing on zero trust",
+      "edtech companies for K-12 education"
+    ]
+  },
+  "people_search": {
+    "description": "Find LinkedIn profiles and personal websites",
+    "queries": [
+      "machine learning engineers at OpenAI",
+      "founders of successful AI startups",
+      "VCs investing in climate tech",
+      "CTOs of Fortune 500 companies",
+      "AI researchers at Google DeepMind",
+      "product managers at Stripe",
+      "data scientists at Netflix",
+      "software engineers who worked at FAANG",
+      "startup founders from Stanford",
+      "angel investors in San Francisco"
+    ]
+  },
+  "code_search": {
+    "description": "Find documentation, tutorials, and code repositories",
+    "queries": [
+      "React hooks tutorial for beginners",
+      "how to implement OAuth2 in Python",
+      "Kubernetes deployment best practices",
+      "async await patterns in TypeScript",
+      "machine learning model deployment with FastAPI",
+      "GraphQL vs REST API comparison",
+      "Docker multi-stage build optimization",
+      "PostgreSQL query optimization techniques",
+      "Redis caching strategies",
+      "WebSocket implementation in Node.js"
+    ]
+  },
+  "news_search": {
+    "description": "Find recent news articles and updates",
+    "queries": [
+      "latest AI regulation news",
+      "recent startup funding announcements",
+      "tech layoffs 2024",
+      "cryptocurrency market updates",
+      "electric vehicle industry news",
+      "cloud computing market trends",
+      "cybersecurity breaches recent",
+      "semiconductor chip shortage updates",
+      "remote work policy changes at tech companies",
+      "antitrust cases against big tech"
+    ]
+  },
+  "research_papers": {
+    "description": "Find academic papers and research publications",
+    "queries": [
+      "transformer architecture deep learning papers",
+      "reinforcement learning from human feedback research",
+      "diffusion models for image generation",
+      "large language model scaling laws",
+      "attention mechanism improvements",
+      "neural network pruning techniques",
+      "federated learning privacy preserving",
+      "graph neural networks applications",
+      "multimodal AI research papers",
+      "AI alignment and safety research"
+    ]
+  }
+}
