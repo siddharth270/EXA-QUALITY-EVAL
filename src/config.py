@@ -30,12 +30,19 @@ class Settings(BaseSettings):
     # ==========================================================================
     # LLM Configuration
     # ==========================================================================
-    llm_provider: Literal["openai", "anthropic"] = Field(
-        "openai", description="LLM provider for evaluation"
+    llm_provider: Literal["openai", "anthropic", "groq", "ollama", "gemini"] = Field(
+        "groq", description="LLM provider for evaluation"
     )
-    llm_model: str = Field("gpt-4-turbo-preview", description="Model to use for evaluation")
+    llm_model: str = Field("llama-3.1-70b-versatile", description="Model to use for evaluation")
+    
+    # Paid providers
     openai_api_key: SecretStr | None = Field(None, description="OpenAI API key")
     anthropic_api_key: SecretStr | None = Field(None, description="Anthropic API key")
+    
+    # Free providers
+    groq_api_key: SecretStr | None = Field(None, description="Groq API key (free tier available)")
+    gemini_api_key: SecretStr | None = Field(None, description="Google Gemini API key (free tier)")
+    ollama_base_url: str = Field("http://localhost:11434", description="Ollama server URL")
 
     # ==========================================================================
     # Alerting
@@ -63,16 +70,29 @@ class Settings(BaseSettings):
     # ==========================================================================
     dashboard_port: int = Field(8501, description="Streamlit server port")
 
-    def get_llm_api_key(self) -> str:
+    def get_llm_api_key(self) -> str | None:
         """Get the appropriate LLM API key based on provider."""
         if self.llm_provider == "openai":
             if not self.openai_api_key:
                 raise ValueError("OpenAI API key required when using OpenAI provider")
             return self.openai_api_key.get_secret_value()
-        else:
+        elif self.llm_provider == "anthropic":
             if not self.anthropic_api_key:
                 raise ValueError("Anthropic API key required when using Anthropic provider")
             return self.anthropic_api_key.get_secret_value()
+        elif self.llm_provider == "groq":
+            if not self.groq_api_key:
+                raise ValueError("Groq API key required when using Groq provider (get free key at console.groq.com)")
+            return self.groq_api_key.get_secret_value()
+        elif self.llm_provider == "gemini":
+            if not self.gemini_api_key:
+                raise ValueError("Gemini API key required when using Gemini provider (get free key at aistudio.google.com)")
+            return self.gemini_api_key.get_secret_value()
+        elif self.llm_provider == "ollama":
+            # Ollama doesn't need an API key
+            return None
+        else:
+            raise ValueError(f"Unknown LLM provider: {self.llm_provider}")
 
     @property
     def providers_to_evaluate(self) -> list[str]:

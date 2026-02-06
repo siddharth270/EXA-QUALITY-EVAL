@@ -94,7 +94,7 @@ class LLMJudge:
         Initialize the LLM judge.
 
         Args:
-            provider: LLM provider ("openai" or "anthropic")
+            provider: LLM provider ("openai", "anthropic", "groq", "ollama", "gemini")
             model: Model name to use
         """
         self.provider = provider or settings.llm_provider
@@ -112,6 +112,24 @@ class LLMJudge:
         from anthropic import Anthropic
 
         return Anthropic(api_key=settings.get_llm_api_key())
+
+    def _get_groq_client(self):
+        """Get Groq client (uses OpenAI-compatible API)."""
+        from openai import OpenAI
+
+        return OpenAI(
+            api_key=settings.get_llm_api_key(),
+            base_url="https://api.groq.com/openai/v1",
+        )
+
+    def _get_ollama_client(self):
+        """Get Ollama client (uses OpenAI-compatible API)."""
+        from openai import OpenAI
+
+        return OpenAI(
+            api_key="ollama",  # Ollama doesn't need a real key
+            base_url=f"{settings.ollama_base_url}/v1",
+        )
 
     async def evaluate_results(
         self,
@@ -204,6 +222,12 @@ class LLMJudge:
             return await self._call_openai(prompt)
         elif self.provider == "anthropic":
             return await self._call_anthropic(prompt)
+        elif self.provider == "groq":
+            return await self._call_groq(prompt)
+        elif self.provider == "ollama":
+            return await self._call_ollama(prompt)
+        elif self.provider == "gemini":
+            return await self._call_gemini(prompt)
         else:
             raise ValueError(f"Unknown LLM provider: {self.provider}")
 
@@ -244,6 +268,72 @@ class LLMJudge:
                 messages=[{"role": "user", "content": prompt}],
             )
             return response.content[0].text
+
+        return await asyncio.get_event_loop().run_in_executor(None, _call)
+
+    async def _call_groq(self, prompt: str) -> str:
+        """Call Groq API (OpenAI-compatible, FREE tier available)."""
+        import asyncio
+
+        client = self._get_groq_client()
+
+        def _call():
+            response = client.chat.completions.create(
+                model=self.model,  # e.g., "llama-3.1-70b-versatile"
+                messages=[
+                    {
+                        "role": "system",
+                        "content": "You are an expert search quality evaluator. Always respond with valid JSON.",
+                    },
+                    {"role": "user", "content": prompt},
+                ],
+                temperature=0.1,
+                max_tokens=2000,
+            )
+            return response.choices[0].message.content
+
+        return await asyncio.get_event_loop().run_in_executor(None, _call)
+
+    async def _call_ollama(self, prompt: str) -> str:
+        """Call Ollama API (local, completely FREE)."""
+        import asyncio
+
+        client = self._get_ollama_client()
+
+        def _call():
+            response = client.chat.completions.create(
+                model=self.model,  # e.g., "llama3.1:8b" or "llama3.1:70b"
+                messages=[
+                    {
+                        "role": "system",
+                        "content": "You are an expert search quality evaluator. Always respond with valid JSON.",
+                    },
+                    {"role": "user", "content": prompt},
+                ],
+                temperature=0.1,
+            )
+            return response.choices[0].message.content
+
+        return await asyncio.get_event_loop().run_in_executor(None, _call)
+
+    async def _call_gemini(self, prompt: str) -> str:
+        """Call Google Gemini API (FREE tier available)."""
+        import asyncio
+
+        import google.generativeai as genai
+
+        genai.configure(api_key=settings.get_llm_api_key())
+
+        def _call():
+            model = genai.GenerativeModel(self.model)  # e.g., "gemini-1.5-flash"
+            response = model.generate_content(
+                f"You are an expert search quality evaluator. Always respond with valid JSON.\n\n{prompt}",
+                generation_config=genai.types.GenerationConfig(
+                    temperature=0.1,
+                    max_output_tokens=2000,
+                ),
+            )
+            return response.text
 
         return await asyncio.get_event_loop().run_in_executor(None, _call)
 

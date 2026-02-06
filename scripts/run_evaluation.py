@@ -22,15 +22,9 @@ from src.main import run_evaluation
 from src.query_generator import QueryCategory, get_all_categories
 
 console = Console()
-app = typer.Typer(
-    name="exa-eval",
-    help="Exa Search Quality Evaluation Pipeline",
-    add_completion=False,
-)
 
 
-@app.command()
-def run(
+def main(
     providers: list[str] = typer.Option(
         None,
         "--provider",
@@ -49,6 +43,16 @@ def run(
         "-q",
         help="Number of queries per category",
     ),
+    list_categories: bool = typer.Option(
+        False,
+        "--list-categories",
+        help="List available query categories and exit",
+    ),
+    list_providers: bool = typer.Option(
+        False,
+        "--list-providers",
+        help="List available search providers and exit",
+    ),
 ):
     """
     Run a search quality evaluation.
@@ -66,6 +70,24 @@ def run(
         # Multiple providers
         python scripts/run_evaluation.py -p exa -p brave
     """
+    # Handle list options
+    if list_categories:
+        console.print("\n[bold]Available Query Categories[/]\n")
+        for cat in get_all_categories():
+            from src.query_generator import get_category_config
+            config = get_category_config(cat)
+            console.print(f"[cyan]{cat.value}[/]")
+            console.print(f"  {config.description}")
+            console.print(f"  Queries: {len(config.queries)}")
+            console.print()
+        raise typer.Exit(0)
+
+    if list_providers:
+        console.print("\n[bold]Available Search Providers[/]\n")
+        console.print("[cyan]exa[/] - Exa Search API (required)")
+        console.print("[cyan]brave[/] - Brave Search API (optional)")
+        raise typer.Exit(0)
+
     # Validate categories
     if categories:
         valid_categories = [c.value for c in get_all_categories()]
@@ -94,40 +116,15 @@ def run(
             )
         )
 
-        # Exit with error if there were alerts
-        if hasattr(result, "alerts") and result.alerts:
-            raise typer.Exit(1)
-
     except KeyboardInterrupt:
         console.print("\n[yellow]Evaluation cancelled.[/]")
         raise typer.Exit(130)
     except Exception as e:
         console.print(f"[red]Evaluation failed:[/] {e}")
+        import traceback
+        traceback.print_exc()
         raise typer.Exit(1)
 
 
-@app.command()
-def categories():
-    """List available query categories."""
-    console.print("\n[bold]Available Query Categories[/]\n")
-
-    for cat in get_all_categories():
-        from src.query_generator import get_category_config
-
-        config = get_category_config(cat)
-        console.print(f"[cyan]{cat.value}[/]")
-        console.print(f"  {config.description}")
-        console.print(f"  Queries: {len(config.queries)}")
-        console.print()
-
-
-@app.command()
-def providers():
-    """List available search providers."""
-    console.print("\n[bold]Available Search Providers[/]\n")
-    console.print("[cyan]exa[/] - Exa Search API (required)")
-    console.print("[cyan]brave[/] - Brave Search API (optional)")
-
-
 if __name__ == "__main__":
-    app()
+    typer.run(main)
